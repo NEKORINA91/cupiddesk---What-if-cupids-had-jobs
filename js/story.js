@@ -358,6 +358,8 @@ const TROPHIES = [
   { id: "forced_update", e: "💾", name: "Forced Update", desc: "Update Cupid OS to 3.0. You can't go back. (You can go back.)" },
   { id: "nostalgic", e: "🕰️", name: "Nostalgic", desc: "Roll Cupid OS back to the old version." },
   { id: "stranger", e: "🦠", secret: true, name: "Mother Said Not to Trust Strangers", desc: "Open a 100% off coupon from a stranger." },
+  { id: "share_virus", e: "📎", name: "Sharing Is Caring", desc: "Send the virus file to someone in NoFlight." },
+  { id: "virus_3days", e: "🫶", name: "Hey, That's Very...", desc: "Keep the virus around for 3 days." },
   // secret: hidden as "Secret achievement" until unlocked. rare: shown with a special badge.
   { id: "dev_found", e: "👾", secret: true, rare: true, name: "Original Source of All Problems", desc: "Find the developer's secret console." },
   { id: "dev_used", e: "🛠️", secret: true, rare: true, name: "I'm Too Lazy...", desc: "Use a developer cheat instead of doing your job." }
@@ -405,4 +407,46 @@ const COUPON = {
   appName: "100%OFF.exe",
   installLines: ["Installing 100%OFF.exe...", "Totally normal installer...", "Giving it access to everything...", "Done! It's on your desktop. Enjoy your savings!"],
   crash: { face: ":(", title: "Cupid OS ran into a problem and needs to restart.", body: "We're just collecting some error info (and a few hearts), and then we'll restart for you.", code: "Stop code: TRUSTED_A_STRANGER" }
+};
+
+/* ---------- the virus file in NoFlight -> Attachments ----------
+   You can send 100%OFF.exe to people. The Goddess never answers. */
+const VIRUS_SHARE = {
+  file: { name: "100%OFF.exe", size: "13.37 KB", note: "Definitely not a virus." },
+  replies: {
+    angel: { subject: "Re: 100%OFF.exe", body: "...Cupid. Why did you send me a virus? Is this evidence? Is this an attack? I am very confused. - A." },
+    pigeons: { subject: "Re: 100%OFF.exe", body: "COO?? Coo coo coo. *confused flapping* What is an .exe. Can we eat it. Coo." },
+    goddess: null
+  }
+};
+const VIRUS_ATTACK_CHANCE = 0.12; // chance that the virus attacks a flying pigeon (the LoveNote is lost)
+
+/* ---------- Fast Virus Defender (browser, appears after you get the coupon) ---------- */
+const DEFENDER = {
+  name: "Fast Virus Defender™",
+  slogan: "We defend the virus from your PC!",
+  tagline: "Your virus deserves a safe and comfortable environment.",
+  price: 400,  // about 3 days of work without spending anything
+  intro: [
+    "Has your computer been infected by an unwanted virus?",
+    "Don't panic! Fast Virus Defender™ is here to help.",
+    "Unlike traditional antivirus software, we believe every virus deserves a chance to live. Our advanced relocation technology safely captures viruses and transports them away from your computer."
+  ],
+  guaranteesTitle: "Our guarantees:",
+  guarantees: ["100% virus survival guarantee.", "Safe and comfortable relocation.", "No virus left behind.", "Professional cage-based transportation.", "Your computer may or may not improve."],
+  question: "Why delete a virus when you can relocate it?",
+  reviewsTitle: "What our customers say",
+  reviews: [
+    { stars: 5, title: "Amazing! Awesome! Full blown!", quote: "Absolutely incredible service. The virus is doing great and my computer is finally peaceful.", who: "Anonymous user" },
+    { stars: 5, title: "Life-changing experience!", quote: "I was worried about my little virus. Fast Virus Defender made sure it was safely transported. I couldn't be happier.", who: "Happy customer" },
+    { stars: 5, title: "Best service ever!", quote: "They handled my virus with such care. I even got a little cage animation. Worth every coin!", who: "Satisfied customer" },
+    { stars: 2, title: "They gave me the virus and then sold me the defender lol", quote: "I clicked their 100% OFF coupon. Got infected. Then I found this website selling a solution. I think I'm being scammed.", who: "Very unhappy customer" },
+    { stars: 1, title: "WAIT A MINUTE", quote: "Isn't this the same company that distributed the coupon?", who: "Concerned user" },
+    { stars: 5, title: "Great business model", quote: "First they give you a virus. Then they charge you to take it away. Genius.", who: "Definitely not an employee" }
+  ],
+  closingTitle: "Fast Virus Defender™",
+  closing: "We don't remove viruses. We give them a better home.",
+  button: "PURCHASE NOW",
+  footer: "Fast Virus Defender™ is not affiliated with 100%OFF.exe. Any similarities are purely coincidental.",
+  lines: ["Installing Fast Virus Defender™...", "Scanning your desktop...", "Virus found! It's green. It's wiggling.", "Preparing a safe and comfortable environment...", "Deploying the cage..."]
 };

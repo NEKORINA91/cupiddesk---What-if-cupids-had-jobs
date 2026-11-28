@@ -111,6 +111,7 @@ function endShift() {
     rows: shiftNotes().map((n) => ({ num: n.num, title: n.title, res: n.resolution, points: n.points }))
   };
   game.history.push({ title: d.title, points: s.points, grade });
+  if (game.virus) { game.virusDays = (game.virusDays || 0) + 1; if (game.virusDays >= 3) award("virus_3days"); }
   if (grade === "S") award("perfect_day");
   if (isLastDay()) award("full_week");
   if (isLastDay() && game.history.length >= DAYS.length && game.history.slice(-DAYS.length).every((h) => ["S", "A", "B"].includes(h.grade))) award("perfect_week");
@@ -478,6 +479,35 @@ function poofPigeon(id) {
   if (game.story.kills === PIGEON_POOF.goddessMailAt)
     queueMail(sec(5), { party: "goddess", kind: "normal", from: PARTIES.goddess.name, subject: PIGEON_POOF.goddessMail.subject, body: PIGEON_POOF.goddessMail.body });
   save();
+  return true;
+}
+
+/* ---------- the virus file, the virus eating pigeons, the defender ---------- */
+function shareVirus(party) {
+  game.sharedVirus = game.sharedVirus || {};
+  if (!game.coupon || game.sharedVirus[party] || !canForwardTo(party)) return false;
+  game.sharedVirus[party] = true;
+  const f = VIRUS_SHARE.file;
+  addSent({ to: PARTIES[party].name, toAddr: PARTIES[party].address, subject: f.name, body: "📎 " + f.name + " (" + f.size + ")" });
+  const r = VIRUS_SHARE.replies[party];
+  if (r) {
+    queueMail(sec(8), { party, kind: party === "angel" ? "angel" : "pigeon", from: PARTIES[party].name, subject: r.subject, body: r.body });
+    if (!game.shift || game.shift.status !== "running") { game.queue.forEach((q) => { if (!q.ending) q.at = 0; }); deliverQueued(); }
+  }
+  award("share_virus");
+  save();
+  return true;
+}
+function virusEatPigeon(id) {
+  const n = getNote(id);
+  if (!n || n.state !== "Flying" || n.special) return false;
+  game.notes = game.notes.filter((x) => x !== n);
+  save();
+  return true;
+}
+function buyDefender() {
+  if (!game.virus || game.coins < DEFENDER.price) return false;
+  game.coins -= DEFENDER.price; save();
   return true;
 }
 

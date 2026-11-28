@@ -37,6 +37,7 @@ Each in-game day runs from 9 AM to 5 PM and lasts 12 real minutes. You get 7 day
 - **5 endings**.
 - **Cupid OS updates**: the browser shows an update notice. Updating (with a slightly panicked installer) switches the whole OS to the pixel **retro theme**. You can roll back to glass on the same page.
 - **The 100% off coupon**: it's on the update page. Don't open what it installs. (It crashes the PC, restarts it, and a little virus moves in.)
+- **Living with the virus**: it sometimes attacks a flying pigeon (that LoveNote is lost). You can send the file to people from NoFlight's 📎 Files. Keep it 3 days for a trophy, or pay the **Fast Virus Defender** (NEW link in the browser) to cage it and carry it away.
 - **Trophies**: Browser → 🏆 My Achievements. They're saved separately and stay when you start a new week. Only "Delete everything" in About, or clearing the browser's data, removes them.
 
 All story text is in `js/story.js`. Lines marked `[PLACEHOLDER]` are stand-ins to replace with the real story.

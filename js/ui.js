@@ -68,6 +68,27 @@ function flyPigeon(n) {
   });
   document.body.appendChild(p);
   setTimeout(() => { if (!p.classList.contains("poof")) p.remove(); }, PIGEON_SECONDS * 1000 + 100);
+  // sometimes the virus goes after the pigeon
+  if (game.virus && !n.special && Math.random() < VIRUS_ATTACK_CHANCE) {
+    setTimeout(() => {
+      const v = document.getElementById("virus");
+      if (!v || v.classList.contains("caged") || p.classList.contains("poof") || !p.isConnected) return;
+      const r = p.getBoundingClientRect();
+      const lead = (window.innerWidth + 150) / PIGEON_SECONDS * 0.6; // aim where the pigeon will be
+      v.classList.add("attack"); v.style.left = (r.left + 20 + lead) + "px"; v.style.top = (r.top + 10) + "px";
+      setTimeout(() => {
+        v.classList.remove("attack");
+        if (!p.isConnected || p.classList.contains("poof") || !virusEatPigeon(n.id)) return;
+        const rr = p.getBoundingClientRect();
+        p.classList.add("poof"); p.style.left = rr.left + "px"; p.style.animation = "none";
+        p.innerHTML = `<span class="puff"></span><span class="feather f1">${featherSvg()}</span><span class="feather f2">${featherSvg()}</span><span class="feather f3">${featherSvg()}</span>`;
+        setTimeout(() => p.remove(), 1400);
+        beep([[200, .08], [150, .2]], "sawtooth");
+        toast("🦠 The virus attacked a pigeon! " + n.num + " is lost.", "bad");
+        render();
+      }, 650);
+    }, 1500);
+  }
 }
 
 /* ---------- tiny sound effects (Web Audio, no files) ---------- */
@@ -156,8 +177,12 @@ function openWin(id) {
   if (!ui.open.includes(id)) ui.open.push(id);
   if (!ui.pos[id]) {
     const n = ui.open.length;
-    const width = Math.min(w.w, dw - 20);
-    const x = w.right ? Math.max(10, dw - width - 14) : Math.max(10, Math.min(100 + n * 18, dw - width - 10));
+    // open new windows just to the right of the desktop icons (which may wrap into 2 columns)
+    const ic = document.getElementById("icons"), icRight = ic && window.innerWidth > 760 ? ic.getBoundingClientRect().right : 0;
+    const left = Math.round(icRight ? icRight + 10 : 100);
+    const sidePanel = id === "cupiddesk" && dw >= 1100 ? 284 : 0; // leave room for Heart status on the right
+    const width = Math.min(w.w, dw - 20, w.right ? w.w : Math.max(360, dw - left - 10 - sidePanel));
+    const x = w.right ? Math.max(10, dw - width - 14) : Math.max(10, Math.min(left + (n - 1) * 18, dw - width - 10));
     const height = id === "cupiddesk" ? Math.min(780, dh - 28) : w.h ? Math.min(w.h, dh - 40) : null;
     ui.pos[id] = { x, y: w.y != null ? Math.min(w.y, Math.max(10, dh - 280)) : id === "cupiddesk" ? 12 : 14 + (w.right ? 0 : n * 10), w: width, h: height, z: 0 };
   }
@@ -401,9 +426,26 @@ function composeHtml(m) {
     <div class="row"><button class="btn primary" data-act="csend"${!c.party ? " disabled" : ""}>Send ✉️</button><button class="btn ghost" data-act="ccancel">Discard</button></div></div>`;
 }
 
+function foldersHtml() {
+  const f = ui.folder || "inbox", unread = unreadCount();
+  return `<div class="folders"><button class="fold${f === "inbox" ? " on" : ""}" data-act="folder" data-f="inbox">📥 Inbox${unread ? `<span class="tc">${unread}</span>` : ""}</button><button class="fold${f === "sent" ? " on" : ""}" data-act="folder" data-f="sent">📤 Sent</button><button class="fold${f === "attach" ? " on" : ""}" data-act="folder" data-f="attach">📎 Files</button></div>`;
+}
+// NoFlight -> Attachments: files you can send to people (the virus, once you have it)
+function attachWin() {
+  const f = VIRUS_SHARE.file, shared = game.sharedVirus || {};
+  const body = !game.coupon ? '<div class="empty-s">No attachments yet. Lucky you.</div>'
+    : `<div class="file-card"><span class="file-ico">${appTile("coupon", 44)}</span><div><b>${esc(f.name)}</b><div class="muted tiny">${esc(f.size)} · ${esc(f.note)}</div></div></div>
+      <div class="c-label">Send it to</div>
+      <div class="row">${["angel", "goddess", "pigeons"].map((p) => canForwardTo(p)
+        ? `<button class="btn sm ${shared[p] ? "ghost" : "soft"}" data-act="sharevirus" data-p="${p}"${shared[p] ? " disabled" : ""}>${PARTIES[p].e} ${PARTIES[p].name}${shared[p] ? " ✓ sent" : ""}</button>` : "").join("")}</div>
+      <p class="tiny muted">Only people who have emailed you can receive attachments.</p>`;
+  return `<div class="mailwrap"><div class="mail-list" data-scroll="mail"><div class="nf-logo">✉️ NoFlight <small>mail without wings</small></div>${foldersHtml()}</div>
+    <div class="mail-read"><h3 class="msubj">📎 Attachments</h3>${body}</div></div>`;
+}
 function mailWin() {
+  if (ui.folder === "attach") return attachWin();
   const inbox = ui.folder !== "sent", unread = unreadCount();
-  const folders = `<div class="folders"><button class="fold${inbox ? " on" : ""}" data-act="folder" data-f="inbox">📥 Inbox${unread ? `<span class="tc">${unread}</span>` : ""}</button><button class="fold${!inbox ? " on" : ""}" data-act="folder" data-f="sent">📤 Sent <small>${game.sent.length}</small></button></div>`;
+  const folders = foldersHtml();
   const items = inbox
     ? game.mails.slice().reverse().map((x) => `<button class="mail${x.read ? "" : " unread"}${ui.mailSel === x.key ? " sel" : ""}" data-act="mail" data-k="${x.key}"><div class="row sb"><b>${partyE(x)} ${esc(x.from)}</b><small>D${x.day} ${esc(x.time || "")}</small></div><span>${esc(x.subject)}</span></button>`).join("")
     : game.sent.slice().reverse().map((x) => `<button class="mail${ui.sentSel === x.key ? " sel" : ""}" data-act="sentmail" data-k="${x.key}"><div class="row sb"><b>To: ${esc(x.to)}</b><small>D${x.day} ${esc(x.time || "")}</small></div><span>${esc(x.subject)}</span></button>`).join("");
@@ -466,6 +508,7 @@ function browserWin() {
   const bar = (addr) => `<div class="bookmarks"><button class="bm${!ui.page || ui.page === "article" ? " on" : ""}" data-act="home">🌍 WorldArticlez</button><button class="bm${ui.page === "trophies" ? " on" : ""}" data-act="trophies">🏆 My Achievements</button></div>${game.owned.vpn ? `<button class="vpn-badge${game.vpnOn ? " on" : ""}" data-act="vpn">${VPN.e} ${esc(VPN.name)}: ${game.vpnOn ? "connected" : "off"}</button>` : ""}<div class="addr"><button class="btn ghost sm" data-act="home" title="Home">🏠</button><input id="q" maxlength="60" placeholder="Search WorldArticlez" value="${esc(ui.search || "")}" data-keep><button class="btn primary sm" data-act="search">Search</button></div><div class="tiny muted url">${esc(addr)}</div>`;
   if (ui.page === "trophies") return `<div class="page">${bar("cupidos://my-achievements")}${trophiesPage()}</div>`;
   if (ui.page === "update") return `<div class="page">${bar("cupidos://system/update")}${updatePage()}</div>`;
+  if (ui.page === "defender") return `<div class="page">${bar("https://fast-virus-defender.totally.legit")}${defenderPage()}</div>`;
   if (ui.page === "article") {
     const a = ARTICLES[ui.article];
     return `<div class="page">${bar("worldarticlez://news/" + ui.article)}<div class="wa-art"><div class="kicker">WorldArticlez${a.section ? " | " + esc(a.section) : ""}</div><h2>${esc(a.title)}</h2>${a.subtitle ? `<p class="wa-sub">${esc(a.subtitle)}</p>` : ""}<div class="wa-body">${articleHtml(a.body)}</div>${a.goodie ? `<div class="goodie"><b>${esc(GOODIE_PROMO.title)}</b><p>${esc(GOODIE_PROMO.text)}</p>${trophies.wallpapers[a.goodie] ? "<span class=\"claimed\">✓ Claimed! It's in the Cupid Shop.</span>" : `<button class="btn primary" data-act="goodie" data-id="${a.goodie}">🎁 GOODIES</button>`}</div>` : ""}<button class="btn ghost sm" data-act="home">← All articles</button></div></div>`;
@@ -480,12 +523,29 @@ function browserWin() {
     return `<div class="page">${bar("worldarticlez://hidden/" + h.keys[0].replace(/ /g, "-"))}<div class="wa-art hidden-page"><div class="kicker">🔓 Hidden page</div><h2>${esc(h.title)}</h2><p>${esc(h.body)}</p>${h.link ? `<button class="btn soft sm" data-act="goto" data-q="${h.link}">Open ${esc(h.link)} →</button>` : ""}${ptw}</div></div>`;
   }
   const list = ARTICLES.map((a, i) => [a, i]).filter(([a]) => a.day <= game.day).reverse();
-  return `<div class="page">${bar("worldarticlez://home")}<button class="os-notice" data-act="updatepage"><span class="os-dot"></span>${esc(isRetro() ? OS_UPDATE.noticeDone : OS_UPDATE.notice)}<b>View →</b></button><div class="wa-logo">🌍 World<b>Articlez</b></div>
+  return `<div class="page">${bar("worldarticlez://home")}<button class="os-notice" data-act="updatepage"><span class="os-dot"></span>${esc(isRetro() ? OS_UPDATE.noticeDone : OS_UPDATE.notice)}<b>View →</b></button>${game.coupon ? `<button class="os-notice new-link" data-act="defenderpage"><span class="new-tag">NEW</span>🛡️ ${esc(DEFENDER.name)}: ${esc(DEFENDER.slogan)}<b>Open →</b></button>` : ""}<div class="wa-logo">🌍 World<b>Articlez</b></div>
     ${list.map(([a, i]) => `<button class="hl" data-act="article" data-i="${i}"><a>${esc(a.title)}</a>${a.subtitle ? `<span class="hl-sub">${esc(a.subtitle)}</span>` : ""}<small>WorldArticlez${a.section ? " · " + esc(a.section) : ""} · Day ${a.day}</small></button>`).join("")}</div>`;
 }
 
 
 /* ---------- Cupid OS updates, the coupon, crashing and rebooting ---------- */
+function defenderPage() {
+  const d = DEFENDER;
+  const stars = (n) => `<span class="rv-stars">${"★".repeat(n)}<span class="rv-off">${"★".repeat(5 - n)}</span></span>`;
+  const buy = !game.virus
+    ? `<button class="btn big" disabled>${esc(d.button)}</button><p class="tiny muted">✓ No virus detected on this PC.${game.coupon ? " (For now.)" : ""}</p>`
+    : `<button class="btn primary big" data-act="defender"${game.coins < d.price ? " disabled" : ""}>${esc(d.button)} · 🪙 ${d.price}</button>${game.coins < d.price ? `<p class="tiny muted">You have 🪙 ${game.coins}. Keep working, Cupid.</p>` : ""}`;
+  return `<div class="defender">
+    <div class="def-hero"><div class="def-logo">🛡️</div><h2>${esc(d.name)}</h2><p class="def-slogan">${esc(d.slogan)}</p><p class="def-tag">${esc(d.tagline)}</p>${buy}</div>
+    <div class="def-sec">${d.intro.map((p) => `<p>${esc(p)}</p>`).join("")}
+      <h3>${esc(d.guaranteesTitle)}</h3><ul class="def-list">${d.guarantees.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
+      <p class="def-q">${esc(d.question)}</p></div>
+    <h3 class="def-rt">${esc(d.reviewsTitle)}</h3>
+    <div class="reviews">${d.reviews.map((r) => `<div class="review${r.stars <= 2 ? " bad" : ""}">${stars(r.stars)}<b>${esc(r.title)}</b><p>“${esc(r.quote)}”</p><small>— ${esc(r.who)}</small></div>`).join("")}</div>
+    <div class="def-hero def-end"><h2>${esc(d.closingTitle)}</h2><p class="def-tag">${esc(d.closing)}</p>${buy}</div>
+    <p class="def-foot">${esc(d.footer)}</p>
+  </div>`;
+}
 function updatePage() {
   const cur = isRetro() ? "retro" : "glass";
   const coupon = game.virus ? `<div class="coupon-box used">🦠 Coupon already used. You know what you did.</div>`
@@ -539,11 +599,35 @@ function crashPC() {
     if (pc >= 100) {
       clearInterval(t);
       setTimeout(() => {
-        o.remove(); game.coupon = false; game.virus = true; save();
+        o.remove(); game.virus = true; save(); // the file stays on the desktop. Open it again if you dare.
         reboot(() => { award("stranger"); flushEvents(); });
       }, 700);
     }
   }, 160);
+}
+
+
+// Fast Virus Defender: a cage drops onto the virus and slowly carries it away
+function cageVirus() {
+  const v = document.getElementById("virus");
+  if (virusTimer) { clearInterval(virusTimer); virusTimer = null; }
+  const done = () => { game.virus = false; game.virusDays = 0; save(); document.querySelectorAll("#virus,.cage").forEach((x) => x.remove()); toast("🛡️ Virus removed. Guaranteed.*", "ok"); render(); };
+  if (!v) { done(); return; }
+  v.classList.add("caged");
+  const r = v.getBoundingClientRect();
+  const c = document.createElement("div"); c.className = "cage";
+  c.innerHTML = `<svg width="76" height="150" viewBox="0 0 76 150" aria-hidden="true"><path d="M38 0v62" stroke="#8a819d" stroke-width="2"/><circle cx="38" cy="64" r="4" fill="none" stroke="#8a819d" stroke-width="2"/>
+    <path d="M6 96c0-18 14-28 32-28s32 10 32 28" fill="none" stroke="#6f6a7a" stroke-width="3"/><path d="M6 96v50h64V96" fill="none" stroke="#6f6a7a" stroke-width="3"/>
+    ${[18, 30, 46, 58].map((x) => `<path d="M${x} 78v68" stroke="#6f6a7a" stroke-width="2.5"/>`).join("")}<path d="M4 146h68" stroke="#4a4458" stroke-width="5" stroke-linecap="round"/></svg>`;
+  c.style.left = (r.left - 16) + "px"; c.style.top = "-170px";
+  document.body.appendChild(c);
+  requestAnimationFrame(() => { c.style.top = (r.top - 92) + "px"; });
+  setTimeout(() => {
+    SFX.closed();
+    c.classList.add("lift"); v.classList.add("lift");
+    c.style.top = "-200px"; v.style.top = "-120px";
+  }, 1300);
+  setTimeout(done, 5200);
 }
 
 // the virus wanders around the screen. You can't click it. It's just... there.
@@ -748,6 +832,9 @@ const acts = {
   skipboot() { finishBoot(); },
   open(el) { if (el.dataset.id === "coupon") { crashPC(); return; } openWin(el.dataset.id); render(); },
   updatepage() { ui.page = "update"; render(); },
+  defenderpage() { ui.page = "defender"; render(); },
+  defender() { if (!buyDefender()) return; render(); runSeq(DEFENDER.name, DEFENDER.lines, 650, cageVirus); },
+  sharevirus(el) { if (shareVirus(el.dataset.p)) toast("📎 Sent " + VIRUS_SHARE.file.name + " to " + PARTIES[el.dataset.p].name); render(); flushEvents(); },
   osupdate() { runSeq("Updating Cupid OS", OS_UPDATE.updateLines, 750, () => { trophies.theme = "retro"; saveTrophies(); reboot(() => { award("forced_update"); flushEvents(); }); }); },
   osrollback() { runSeq("Rolling back Cupid OS", OS_UPDATE.rollbackLines, 650, () => { trophies.theme = "glass"; saveTrophies(); reboot(() => { award("nostalgic"); flushEvents(); }); }); },
   coupon() { if (game.coupon || game.virus) return; runSeq("Installing", COUPON.installLines, 700, () => { game.coupon = true; save(); render(); toast("🎟️ " + COUPON.appName + " is on your desktop!"); }); },
