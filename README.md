@@ -35,6 +35,8 @@ Each in-game day runs from 9 AM to 5 PM and lasts 12 real minutes. You get 7 day
 - **Spam limit**: up to 5 pointless forwards a day to the angel or the Goddess. The 4th gets a Warning and the 5th a FINAL WARNING. A 6th the same day clips your wings (a broken-screen ending, then you restart). The count resets every new day.
 - **Time over**: at 5 PM the desk closes and a "No overtime paid" notice appears. Click it to clock out and go to the next day.
 - **5 endings**.
+- **Cupid OS updates**: the browser shows an update notice. Updating (with a slightly panicked installer) switches the whole OS to the pixel **retro theme**. You can roll back to glass on the same page.
+- **The 100% off coupon**: it's on the update page. Don't open what it installs. (It crashes the PC, restarts it, and a little virus moves in.)
 - **Trophies**: Browser → 🏆 My Achievements. They're saved separately and stay when you start a new week. Only "Delete everything" in About, or clearing the browser's data, removes them.
 
 All story text is in `js/story.js`. Lines marked `[PLACEHOLDER]` are stand-ins to replace with the real story.
@@ -46,7 +48,8 @@ Cupiddesk · NoFlight Mail · Heart status (donut chart) · Browser (WorldArticl
 ## Files
 
 - `index.html`: page shell
-- `css/styles.css`: Cupid OS theme (light and dark mode)
+- `css/styles.css`: Cupid OS glass theme (frosted windows, floating dock, light and dark mode)
+- `js/art.js`: original SVG art: app icons, line icons, the flapping pigeon
 - `js/data.js`: LoveNote templates, names, replies, points and settings
 - `js/story.js`: the 7 days, mails, pigeon LoveNote, forwarding reactions, endings, WorldArticlez, hidden pages, shop (write your story here)
 - `js/game.js`: game logic, timers and saved state

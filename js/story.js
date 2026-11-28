@@ -355,6 +355,9 @@ const TROPHIES = [
   { id: "end_lazy", e: "🛌", name: "Ending: No Free Pass", desc: "Skip two days in a row." },
   { id: "end_spamGoddess", e: "📦", name: "Even Love Has a Patience Limit", desc: "Get fired by the Love Goddess for spamming her." },
   { id: "all_endings", e: "🏆", name: "Seen It All", desc: "Find every ending." },
+  { id: "forced_update", e: "💾", name: "Forced Update", desc: "Update Cupid OS to 3.0. You can't go back. (You can go back.)" },
+  { id: "nostalgic", e: "🕰️", name: "Nostalgic", desc: "Roll Cupid OS back to the old version." },
+  { id: "stranger", e: "🦠", secret: true, name: "Mother Said Not to Trust Strangers", desc: "Open a 100% off coupon from a stranger." },
   // secret: hidden as "Secret achievement" until unlocked. rare: shown with a special badge.
   { id: "dev_found", e: "👾", secret: true, rare: true, name: "Original Source of All Problems", desc: "Find the developer's secret console." },
   { id: "dev_used", e: "🛠️", secret: true, rare: true, name: "I'm Too Lazy...", desc: "Use a developer cheat instead of doing your job." }
@@ -377,4 +380,29 @@ const DEV_MAIL = {
     angel: "We aren't paid enough to deal with this. - A.",
     pigeons: "Coo? Coo coo. COO. *flapping* Coo...?"
   }
+};
+
+/* ---------- Cupid OS updates (browser notice -> update page) ----------
+   Updating switches to the retro theme. Rolling back switches to glass. */
+const OS_UPDATE = {
+  notice: "Update available: Cupid OS 3.0 (Retro Remastered)",
+  noticeDone: "Cupid OS 3.0 installed. Changed your mind?",
+  versions: [
+    { v: "3.0", name: "Retro Remastered", theme: "retro", notes: ["Rounded corners removed for your safety.", "Pixels are now 400% bigger.", "Fixed a bug where Cupids felt too modern.", "Added beeps. So many beeps."] },
+    { v: "2.0", name: "Glass", theme: "glass", notes: ["Frosted glass windows and a floating dock.", "Pigeons now flap (both wings)."] },
+    { v: "1.0", name: "Pigeon", theme: null, notes: ["LoveNotes arrive by pigeon. That's it. That's the update."] }
+  ],
+  devNotes: "Build 2026.11.28 · Known issues: pigeons. Also pigeons.",
+  updateLines: ["Checking for updates...", "Downloading Cupid OS 3.0 (Retro Remastered)...", "Installing pixels...", "Removing rounded corners...",
+    "Wait. Why does it say 1995?", "Oh no.", "Oh god no.", "Something something... compatibility mode...", "Update complete. Restarting..."],
+  rollbackLines: ["Rolling back to Cupid OS 2.0...", "Re-rounding corners...", "Polishing the glass...", "Welcome back to the future. Restarting..."]
+};
+
+/* ---------- the 100% off coupon (definitely not a virus) ---------- */
+const COUPON = {
+  banner: "🎟️ CONGRATULATIONS! Claim your new coupon for 100% OFF!",
+  small: "(not suspicious at all)",
+  appName: "100%OFF.exe",
+  installLines: ["Installing 100%OFF.exe...", "Totally normal installer...", "Giving it access to everything...", "Done! It's on your desktop. Enjoy your savings!"],
+  crash: { face: ":(", title: "Cupid OS ran into a problem and needs to restart.", body: "We're just collecting some error info (and a few hearts), and then we'll restart for you.", code: "Stop code: TRUSTED_A_STRANGER" }
 };

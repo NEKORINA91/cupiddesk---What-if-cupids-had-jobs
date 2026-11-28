@@ -45,7 +45,7 @@ function mailPop(m) {
 // The pigeon carrying a LoveNote. Tap it 4 times and it goes poof (and so does the LoveNote).
 function flyPigeon(n) {
   const p = document.createElement("div"); p.className = "pigeon";
-  p.innerHTML = `<span class="bird">🕊️</span><span class="env">💌</span>`;
+  p.innerHTML = `<span class="bird">${pigeonSvg()}</span>`;
   p.style.top = (60 + Math.random() * 140) + "px";
   p.style.animationDuration = PIGEON_SECONDS + "s";
   let taps = 0;
@@ -59,7 +59,7 @@ function flyPigeon(n) {
     if (taps >= PIGEON_TAPS && poofPigeon(n.id)) {
       const r = p.getBoundingClientRect();
       p.classList.add("poof"); p.style.left = r.left + "px"; p.style.animation = "none";
-      p.innerHTML = `<span class="puff">💨</span><span class="feather f1">🪶</span><span class="feather f2">🪶</span><span class="feather f3">🪶</span>`;
+      p.innerHTML = `<span class="puff"></span><span class="feather f1">${featherSvg()}</span><span class="feather f2">${featherSvg()}</span><span class="feather f3">${featherSvg()}</span><span class="feather f4">${featherSvg()}</span>`;
       beep([[880, .05], [440, .08], [220, .2]], "sawtooth");
       setTimeout(() => p.remove(), 1400);
       toast("🪶 Poof. " + n.num + " will never arrive.");
@@ -172,7 +172,7 @@ function head() {
   const pts = s && s.points != null ? s.points : 0, pct = Math.max(0, Math.min(100, pts / d.goal * 100));
   const r = rating();
   return `<div class="cd-head">
-    <div class="brand"><span class="logo">💘</span><div><b>Cupiddesk</b><small>${esc(game.cupid.name)} · ${esc(game.cupid.id)}</small></div></div>
+    <div class="brand">${appTile("cupiddesk", 40)}<div><b>Cupiddesk</b><small>${esc(game.cupid.name)} · ${esc(game.cupid.id)}</small></div></div>
     <div class="hd-shift"><small>Day ${Math.min(game.day, DAYS.length)} of ${DAYS.length}</small><b>${running ? `🕘 <span data-hour>${gameHour()}</span>` : esc(d.title.split(": ")[1] || d.title)}</b></div>
     ${running ? `<div class="hd-goal"><div class="row sb"><small>Today's points</small><small><b>${pts}</b> / ${d.goal}</small></div><div class="bar goal"><i style="width:${pct}%"></i></div><div class="bar day"><i data-daybar></i></div></div>` : '<div class="hd-goal"></div>'}
     <div class="hd-rate" title="Cupid rating (last 20 LoveNotes)"><small>🪙 ${game.coins} · Rating</small><span class="stars">${r ? stars(r) : "☆☆☆☆☆"}</span></div>
@@ -465,6 +465,7 @@ function findHidden(q) {
 function browserWin() {
   const bar = (addr) => `<div class="bookmarks"><button class="bm${!ui.page || ui.page === "article" ? " on" : ""}" data-act="home">🌍 WorldArticlez</button><button class="bm${ui.page === "trophies" ? " on" : ""}" data-act="trophies">🏆 My Achievements</button></div>${game.owned.vpn ? `<button class="vpn-badge${game.vpnOn ? " on" : ""}" data-act="vpn">${VPN.e} ${esc(VPN.name)}: ${game.vpnOn ? "connected" : "off"}</button>` : ""}<div class="addr"><button class="btn ghost sm" data-act="home" title="Home">🏠</button><input id="q" maxlength="60" placeholder="Search WorldArticlez" value="${esc(ui.search || "")}" data-keep><button class="btn primary sm" data-act="search">Search</button></div><div class="tiny muted url">${esc(addr)}</div>`;
   if (ui.page === "trophies") return `<div class="page">${bar("cupidos://my-achievements")}${trophiesPage()}</div>`;
+  if (ui.page === "update") return `<div class="page">${bar("cupidos://system/update")}${updatePage()}</div>`;
   if (ui.page === "article") {
     const a = ARTICLES[ui.article];
     return `<div class="page">${bar("worldarticlez://news/" + ui.article)}<div class="wa-art"><div class="kicker">WorldArticlez${a.section ? " | " + esc(a.section) : ""}</div><h2>${esc(a.title)}</h2>${a.subtitle ? `<p class="wa-sub">${esc(a.subtitle)}</p>` : ""}<div class="wa-body">${articleHtml(a.body)}</div>${a.goodie ? `<div class="goodie"><b>${esc(GOODIE_PROMO.title)}</b><p>${esc(GOODIE_PROMO.text)}</p>${trophies.wallpapers[a.goodie] ? "<span class=\"claimed\">✓ Claimed! It's in the Cupid Shop.</span>" : `<button class="btn primary" data-act="goodie" data-id="${a.goodie}">🎁 GOODIES</button>`}</div>` : ""}<button class="btn ghost sm" data-act="home">← All articles</button></div></div>`;
@@ -479,8 +480,88 @@ function browserWin() {
     return `<div class="page">${bar("worldarticlez://hidden/" + h.keys[0].replace(/ /g, "-"))}<div class="wa-art hidden-page"><div class="kicker">🔓 Hidden page</div><h2>${esc(h.title)}</h2><p>${esc(h.body)}</p>${h.link ? `<button class="btn soft sm" data-act="goto" data-q="${h.link}">Open ${esc(h.link)} →</button>` : ""}${ptw}</div></div>`;
   }
   const list = ARTICLES.map((a, i) => [a, i]).filter(([a]) => a.day <= game.day).reverse();
-  return `<div class="page">${bar("worldarticlez://home")}<div class="wa-logo">🌍 World<b>Articlez</b></div>
+  return `<div class="page">${bar("worldarticlez://home")}<button class="os-notice" data-act="updatepage"><span class="os-dot"></span>${esc(isRetro() ? OS_UPDATE.noticeDone : OS_UPDATE.notice)}<b>View →</b></button><div class="wa-logo">🌍 World<b>Articlez</b></div>
     ${list.map(([a, i]) => `<button class="hl" data-act="article" data-i="${i}"><a>${esc(a.title)}</a>${a.subtitle ? `<span class="hl-sub">${esc(a.subtitle)}</span>` : ""}<small>WorldArticlez${a.section ? " · " + esc(a.section) : ""} · Day ${a.day}</small></button>`).join("")}</div>`;
+}
+
+
+/* ---------- Cupid OS updates, the coupon, crashing and rebooting ---------- */
+function updatePage() {
+  const cur = isRetro() ? "retro" : "glass";
+  const coupon = game.virus ? `<div class="coupon-box used">🦠 Coupon already used. You know what you did.</div>`
+    : game.coupon ? `<div class="coupon-box used">🎟️ Coupon claimed! Check your desktop for <b>${esc(COUPON.appName)}</b>.</div>`
+    : `<button class="coupon-box" data-act="coupon">${esc(COUPON.banner)}<small>${esc(COUPON.small)}</small></button>`;
+  return `<div class="upd">
+    ${coupon}
+    <div class="kicker">Cupid OS · system</div>
+    <h2>Software update</h2>
+    <p class="muted">You're on Cupid OS <b>${cur === "retro" ? "3.0 Retro Remastered" : "2.0 Glass"}</b>.</p>
+    <div class="vlist">${OS_UPDATE.versions.map((v) => `<div class="ver${v.theme === cur ? " cur" : ""}"><div class="row sb"><b>Cupid OS ${esc(v.v)} · ${esc(v.name)}</b>${v.theme === cur ? '<span class="state s-Pending">Installed</span>' : ""}</div><ul>${v.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="row">${cur === "glass" ? '<button class="btn primary big" data-act="osupdate">Update to 3.0</button>' : '<button class="btn soft big" data-act="osrollback">Roll back to 2.0</button>'}</div>
+    <p class="tiny muted dev-notes">${esc(OS_UPDATE.devNotes)}</p>
+  </div>`;
+}
+
+// a full-screen installer: shows the lines one by one with a progress bar, then calls done()
+function runSeq(title, lines, stepMs, done) {
+  const o = document.createElement("div"); o.className = "seq";
+  o.innerHTML = `<div class="seq-card"><div class="seq-t">${esc(title)}</div><div class="bar seq-bar"><i></i></div><div class="seq-log"></div></div>`;
+  document.body.appendChild(o);
+  const log = o.querySelector(".seq-log"), bar = o.querySelector(".seq-bar i");
+  let i = 0;
+  const step = () => {
+    if (i < lines.length) {
+      const d = document.createElement("div"); d.textContent = "> " + lines[i]; log.appendChild(d);
+      i++; bar.style.width = Math.round(i / lines.length * 100) + "%"; beep([[520 + i * 40, .05]], "square");
+      setTimeout(step, stepMs);
+    } else { setTimeout(() => { o.remove(); done(); }, 600); }
+  };
+  step();
+}
+
+// restart Cupid OS: show the boot screen, then the desktop again
+function reboot(after) {
+  if (game.shift && game.shift.status === "running") { game.paused = true; save(); }
+  ui.booted = false; render();
+  setTimeout(() => { finishBoot(); if (after) after(); }, 2400);
+}
+
+// opening the "coupon" app: the PC crashes, restarts, and a virus moves in
+function crashPC() {
+  if (game.shift && game.shift.status === "running") { game.paused = true; save(); }
+  const c = COUPON.crash, o = document.createElement("div"); o.className = "crash";
+  o.innerHTML = `<div class="crash-in"><div class="crash-face">${esc(c.face)}</div><p class="crash-t">${esc(c.title)}</p><p>${esc(c.body)}</p><p class="crash-pc"><span>0</span>% complete</p><p class="crash-code">${esc(c.code)}</p></div>`;
+  document.body.appendChild(o);
+  SFX.crash();
+  let pc = 0;
+  const t = setInterval(() => {
+    pc = Math.min(100, pc + 4 + Math.floor(Math.random() * 9)); o.querySelector(".crash-pc span").textContent = pc;
+    if (pc >= 100) {
+      clearInterval(t);
+      setTimeout(() => {
+        o.remove(); game.coupon = false; game.virus = true; save();
+        reboot(() => { award("stranger"); flushEvents(); });
+      }, 700);
+    }
+  }, 160);
+}
+
+// the virus wanders around the screen. You can't click it. It's just... there.
+let virusTimer = null;
+function ensureVirus() {
+  let v = document.getElementById("virus");
+  if (!game.virus || !ui.booted) { if (v) v.remove(); if (virusTimer) { clearInterval(virusTimer); virusTimer = null; } return; }
+  if (v) return;
+  v = document.createElement("div"); v.id = "virus"; v.innerHTML = virusSvg();
+  v.style.left = (window.innerWidth * 0.5) + "px"; v.style.top = (window.innerHeight * 0.4) + "px";
+  document.body.appendChild(v);
+  const move = () => {
+    const x = 20 + Math.random() * (window.innerWidth - 90), y = 20 + Math.random() * (window.innerHeight - 140);
+    v.classList.toggle("flip", x < parseFloat(v.style.left));
+    v.style.left = x + "px"; v.style.top = y + "px";
+    v.classList.toggle("glitch", Math.random() < 0.25);
+  };
+  move(); virusTimer = setInterval(move, 2200);
 }
 
 /* ---------- Developer Console (search "Nekorina91" in the browser) ---------- */
@@ -546,7 +627,7 @@ const BODY = { cupiddesk: deskApp, browser: browserWin, mailbox: mailWin, trash:
 
 /* ---------- boot screen ---------- */
 function bootHtml() {
-  return `<div class="boot" data-act="skipboot"><div class="boot-logo">💘</div><div class="boot-t">Cupid OS</div>
+  return `<div class="boot" data-act="skipboot"><div class="boot-logo">${appTile("cupiddesk", 96)}</div><div class="boot-t">Cupid OS</div>
     <div class="boot-bar"><i></i></div><div class="boot-line">Polishing arrows... feeding pigeons... checking hearts...</div><div class="tiny boot-n">${esc(NOTICE)}</div></div>`;
 }
 
@@ -556,29 +637,32 @@ let shellBuilt = false, cache = {};
 function setHtml(el, key, html) { if (cache[key] === html) return false; cache[key] = html; el.innerHTML = html; return true; }
 
 function iconsHtml() {
-  const icon = (id, e, l, b) => `<button class="icon" data-act="open" data-id="${id}"><span class="e">${e}</span><span class="l">${l}</span>${b ? `<span class="badge">${b}</span>` : ""}</button>`;
-  return icon("cupiddesk", "💘", "Cupiddesk") + icon("mailbox", "✉️", "NoFlight", unreadCount()) + icon("chart", "🥧", "Heart status") + icon("browser", "🌐", "Browser") + icon("shop", "🛍️", "Shop") + icon("trash", "🗑️", "Trash") + icon("about", "ℹ️", "About");
+  const item = (id, l, b) => `<button class="icon" data-act="open" data-id="${id}">${appTile(id, 52)}<span class="l">${l}</span>${b ? `<span class="badge">${b}</span>` : ""}</button>`;
+  return item("cupiddesk", "Cupiddesk") + item("mailbox", "NoFlight", unreadCount()) + item("chart", "Heart status") + item("browser", "Browser") + item("shop", "Shop") + item("trash", "Trash") + item("about", "About") + (game.coupon ? item("coupon", esc(COUPON.appName)) : "");
 }
 function taskbarHtml() {
   const s = game.shift;
-  return `<span class="start">💘 Cupid OS</span>
-    <span class="tasks">${ui.open.map((id) => `<button class="task${ui.pos[id].z === ui.z ? " on" : ""}" data-act="focus" data-id="${id}">${WIN[id].i}<span> ${esc(WIN[id].t)}</span></button>`).join("")}</span>
-    <span class="sp"></span>
+  return `<span class="start" title="Cupid OS">${appTile("cupiddesk", 34)}<b>Cupid OS</b></span>
+    ${ui.open.length ? '<span class="dock-sep"></span>' : ""}
+    <span class="tasks">${ui.open.map((id) => `<button class="task${ui.pos[id].z === ui.z ? " on" : ""}" data-act="focus" data-id="${id}" title="${esc(WIN[id].t)}">${appTile(id, 34)}<span class="task-l">${esc(WIN[id].t)}</span></button>`).join("")}</span>
+    <span class="dock-sep"></span>
     ${s && s.status === "running" ? `<span class="tray-pill">Day ${game.day} · <span data-hour></span></span>` : ""}
-    <button class="tray" data-act="sound" title="Sound">${game.sound ? "🔊" : "🔇"}</button>
+    <button class="tray" data-act="sound" title="Sound">${icon(game.sound ? "soundOn" : "soundOff", 18)}</button>
     <span id="clock" class="tray"></span>`;
 }
 function headerHtml(id) {
   const w = WIN[id], p = ui.pos[id];
-  return `<span class="tb-t"><span class="tb-i">${w.i}</span>${esc(w.t)}</span>
-    <span class="tb-b">${id === "cupiddesk" ? `<button class="tbb" data-act="max" data-id="${id}" aria-label="Maximise">${p.max ? "❐" : "□"}</button>` : ""}<button class="tbb x" data-act="close" data-id="${id}" aria-label="Close">✕</button></span>`;
+  return `<span class="tb-t">${appTile(id, 20)}${esc(w.t)}</span>
+    <span class="tb-b">${id === "cupiddesk" ? `<button class="tbb" data-act="max" data-id="${id}" aria-label="Maximise">${icon(p.max ? "restore" : "max", 14)}</button>` : ""}<button class="tbb x" data-act="close" data-id="${id}" aria-label="Close">${icon("close", 14)}</button></span>`;
 }
 
 function render() {
+  document.body.classList.toggle("retro", isRetro());
+  ensureVirus();
   if (!ui.booted) { $("#app").innerHTML = bootHtml(); shellBuilt = false; return; }
   if (!shellBuilt || !$("#desktop")) {
     $("#app").innerHTML = `<div class="screen"><div class="desktop" id="desktop">
-      <div class="deco" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>☁</span><span>☁</span></div>
+      <div class="deco" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
       <div class="icons" id="icons"></div><div id="extras"></div><div class="watermark">${esc(NOTICE)}</div><div id="wins"></div>
     </div><nav class="taskbar" id="taskbar"></nav></div>`;
     shellBuilt = true; cache = {};
@@ -589,8 +673,8 @@ function render() {
   setHtml($("#icons"), "icons", iconsHtml());
   setHtml($("#extras"), "extras", game.owned.plant ? '<div class="plant" aria-hidden="true">🪴</div>' : "");
   const wp = WALLPAPERS.find((w) => w.id === trophies.wallpaper);
-  const desk = $("#desktop"), bg = wp && wp.css ? wp.css : "";
-  if (desk.dataset.wp !== trophies.wallpaper) { desk.style.background = bg; desk.dataset.wp = trophies.wallpaper; desk.classList.toggle("wp-dark", trophies.wallpaper === "wp_stars"); }
+  const scr = $(".screen"), desk = $("#desktop"), bg = wp && wp.css ? wp.css : "";
+  if (scr.dataset.wp !== trophies.wallpaper) { scr.style.background = bg; scr.dataset.wp = trophies.wallpaper; scr.classList.toggle("has-wp", !!bg); desk.classList.toggle("wp-dark", trophies.wallpaper === "wp_stars"); }
   setHtml($("#taskbar"), "taskbar", taskbarHtml());
 
   const wins = $("#wins");
@@ -662,7 +746,11 @@ const val = (id) => { const el = document.getElementById(id); return el ? el.val
 const CLOSE_MSG = { triage: "Set the Category and Heart condition first.", calm: "They're not calm enough yet.", request: "It's a request, nothing to mend. Fulfil or decline it.", nope: "Can't do that right now." };
 const acts = {
   skipboot() { finishBoot(); },
-  open(el) { openWin(el.dataset.id); render(); },
+  open(el) { if (el.dataset.id === "coupon") { crashPC(); return; } openWin(el.dataset.id); render(); },
+  updatepage() { ui.page = "update"; render(); },
+  osupdate() { runSeq("Updating Cupid OS", OS_UPDATE.updateLines, 750, () => { trophies.theme = "retro"; saveTrophies(); reboot(() => { award("forced_update"); flushEvents(); }); }); },
+  osrollback() { runSeq("Rolling back Cupid OS", OS_UPDATE.rollbackLines, 650, () => { trophies.theme = "glass"; saveTrophies(); reboot(() => { award("nostalgic"); flushEvents(); }); }); },
+  coupon() { if (game.coupon || game.virus) return; runSeq("Installing", COUPON.installLines, 700, () => { game.coupon = true; save(); render(); toast("🎟️ " + COUPON.appName + " is on your desktop!"); }); },
   close(el) {
     if (el.dataset.how) { const r = close(ui.sel, el.dataset.how); if (r !== "ok") toast(CLOSE_MSG[r] || CLOSE_MSG.nope); render(); flushEvents(); return; }
     closeWin(el.dataset.id); render();

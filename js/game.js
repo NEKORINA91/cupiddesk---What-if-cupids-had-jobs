@@ -35,7 +35,8 @@ function wipeGame() { try { localStorage.removeItem(KEY); } catch (e) {} game = 
 
 /* ---------- Trophies: a separate save that survives new games ---------- */
 const TKEY = "cupiddesk_trophies";
-function freshTrophies() { return { got: {}, found: {}, articles: {}, restricted: 0, wallpapers: {}, wallpaper: "default" }; }
+// theme ("glass" or "retro") is saved here too, so it stays across new weeks
+function freshTrophies() { return { got: {}, found: {}, articles: {}, restricted: 0, wallpapers: {}, wallpaper: "default", theme: "glass" }; }
 let trophies = (() => { try { return Object.assign(freshTrophies(), JSON.parse(localStorage.getItem(TKEY) || "{}")); } catch (e) { return freshTrophies(); } })();
 function saveTrophies() { try { localStorage.setItem(TKEY, JSON.stringify(trophies)); } catch (e) {} }
 function wipeEverything() { try { localStorage.removeItem(TKEY); } catch (e) {} trophies = freshTrophies(); wipeGame(); }

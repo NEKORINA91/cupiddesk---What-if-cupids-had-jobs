@@ -4,5 +4,5 @@
 - Libraries: none. This version uses plain HTML, CSS and JavaScript only.
 - Fonts: system fonts only.
 - Sounds: generated live in the browser with the Web Audio API. No sound files.
-- Images: none. The desktop wallpaper and all visuals are CSS.
+- Images: none. App icons, the flapping pigeon and feathers are original SVG drawn in code (js/art.js). The wallpaper is CSS.
 - Emoji: plain Unicode emoji characters, drawn by each device's own emoji font. No emoji image files are included.
